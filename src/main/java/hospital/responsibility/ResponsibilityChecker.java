@@ -1,4 +1,4 @@
-package responsibility;
+package hospital.responsibility;
 
 public interface ResponsibilityChecker 
 {

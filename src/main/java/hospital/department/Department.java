@@ -1,4 +1,4 @@
-package department;
+package hospital.department;
 public class Department 
 {
     private String departmentID;

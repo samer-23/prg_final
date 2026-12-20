@@ -1,5 +1,5 @@
-package Users;
-import responsibility.AdministratorResponsibilityChecker;
+package hospital.users;
+import hospital.responsibility.AdministratorResponsibilityChecker;
 
 public class Administrator extends User
 {

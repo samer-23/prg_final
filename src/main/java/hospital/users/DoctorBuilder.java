@@ -1,5 +1,5 @@
-package Users;
-import department.Department;
+package hospital.users;
+import hospital.department.Department;
 
 public class DoctorBuilder 
 {

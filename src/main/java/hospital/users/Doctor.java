@@ -1,6 +1,6 @@
-package Users;
-import department.Department;
-import responsibility.DoctorResponsibilityChecker;
+package hospital.users;
+import hospital.department.Department;
+import hospital.responsibility.DoctorResponsibilityChecker;
 
 public class Doctor extends User
 {

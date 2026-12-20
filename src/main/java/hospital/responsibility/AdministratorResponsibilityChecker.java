@@ -1,4 +1,4 @@
-package responsibility;
+package hospital.responsibility;
 public class AdministratorResponsibilityChecker implements ResponsibilityChecker
 {
     @Override

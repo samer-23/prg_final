@@ -1,6 +1,6 @@
 
-package Users;
-import responsibility.ResponsibilityChecker;
+package hospital.users;
+import hospital.responsibility.ResponsibilityChecker;
 
 public abstract class User
 {
@@ -60,7 +60,7 @@ public abstract class User
             return ;
         this.active = true;
     }
-    public void deActivate(){
+    public void deactivate(){
         if(!this.active)
             return ;
         this.active = false;

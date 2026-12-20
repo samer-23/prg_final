@@ -1,5 +1,5 @@
-package Users;
-import responsibility.PharmacistResponsibilityChecker;
+package hospital.users;
+import hospital.responsibility.PharmacistResponsibilityChecker;
 
 public class Pharmacist extends User
 {

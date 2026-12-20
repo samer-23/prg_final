@@ -1,4 +1,4 @@
-package patient;
+package hospital.patient;
 import java.time.LocalDate;
 
 public class Patient
@@ -103,6 +103,11 @@ public class Patient
     public void setActive(boolean active)
     {
         this.active = active;
+    }
+
+    public void deactivate()
+    {
+        this.active = false;
     }
     
 }

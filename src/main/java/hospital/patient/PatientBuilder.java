@@ -1,4 +1,4 @@
-package patient;
+package hospital.patient;
 import java.time.LocalDate;
 
 public class PatientBuilder 

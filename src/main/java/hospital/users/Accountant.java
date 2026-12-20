@@ -1,5 +1,5 @@
-package Users;
-import responsibility.AccountantResponsibilityChecker;
+package hospital.users;
+import hospital.responsibility.AccountantResponsibilityChecker;
 
 public class Accountant extends User
 {

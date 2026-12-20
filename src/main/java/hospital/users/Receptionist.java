@@ -1,5 +1,5 @@
-package Users;
-import responsibility.ReceptionistResponsibilityChecker;
+package hospital.users;
+import hospital.responsibility.ReceptionistResponsibilityChecker;
 
 public class Receptionist extends User
 {
