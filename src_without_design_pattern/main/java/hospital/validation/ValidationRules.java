@@ -37,6 +37,11 @@ public final class ValidationRules {
         if (digits < 4 || digits > 15) throw new IllegalArgumentException(field + " must contain between 4 and 15 digits");
         return normalized;
     }
+    /** Emergency contact can be either a phone number or a contact person's name. */
+    public static String emergencyContact(String value) {
+        try { return phone(value, "Emergency contact"); }
+        catch (IllegalArgumentException notPhoneNumber) { return personName(value, "Emergency contact"); }
+    }
     public static LocalDate dateOfBirth(LocalDate value) {
         if (value == null) throw new IllegalArgumentException("Date of birth is required");
         if (value.isAfter(LocalDate.now())) throw new IllegalArgumentException("Date of birth cannot be in the future");

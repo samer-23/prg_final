@@ -20,6 +20,11 @@ import hospital.users.Doctor;
 
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JTextField;
+import javax.swing.ListCellRenderer;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -73,13 +78,23 @@ public final class HospitalPanels {
             String id = selected(panel, 0); if (id == null) return;
             try {
                 Patient old = h.getPatientManager().findPatient(id);
-                String name = ask("Full name:"); if (name == null) return;
-                String phone = ask("Phone:"); if (phone == null) return;
-                String address = ask("Address:"); if (address == null) return;
-                String dob = ask("Date of birth (yyyy-MM-dd):"); if (dob == null) return;
-                String emergency = ask("Emergency contact:"); if (emergency == null) return;
-                h.getPatientManager().updatePatient(id, new Patient(id, name, phone, address,
-                        LocalDate.parse(dob), emergency));
+                JTextField name = new JTextField(old.getName(), 22);
+                JTextField phone = new JTextField(old.getPhone(), 22);
+                JTextField address = new JTextField(old.getAddress(), 22);
+                JTextField dob = new JTextField(old.getDateOfBirth().toString(), 22);
+                JTextField emergency = new JTextField(old.getEmergencyContact(), 22);
+                JPanel form = editForm(
+                        "Patient ID:", new JLabel(old.getPatientID()),
+                        "Name:", name,
+                        "Phone:", phone,
+                        "Address:", address,
+                        "Date of birth:", dob,
+                        "Emergency contact:", emergency,
+                        "Status:", new JLabel(old.isActive() ? "Active" : "Inactive"));
+                if (JOptionPane.showConfirmDialog(panel, form, "Update patient",
+                        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+                h.getPatientManager().updatePatient(id, new Patient(id, name.getText(), phone.getText(),
+                        address.getText(), LocalDate.parse(dob.getText().trim()), emergency.getText()));
                 refresh.run(); success("Patient updated.");
             } catch (RuntimeException ex) { error(ex); }
         });
@@ -131,8 +146,7 @@ public final class HospitalPanels {
             String feeText = ask("Consultation fee:"); if (feeText == null) return;
             List<Department> departments = h.getDoctorManager().getAllDepartments();
             if (departments.isEmpty()) { JOptionPane.showMessageDialog(panel, "Add a department first."); return; }
-            Department department = (Department) JOptionPane.showInputDialog(panel, "Department:", "Select department",
-                    JOptionPane.QUESTION_MESSAGE, null, departments.toArray(), departments.get(0));
+            Department department = chooseDepartment(panel, departments, departments.get(0));
             if (department == null) return;
             try { double fee = Double.parseDouble(feeText);
                 h.getDoctorManager().addDoctor(new Doctor("USR-" + id, id.toLowerCase(), "change-me", id, name,
@@ -153,15 +167,26 @@ public final class HospitalPanels {
             String id = selected(panel, 0); if (id == null) return;
             try {
                 Doctor old = h.getDoctorManager().findDoctor(id);
-                String name = ask("Doctor name:"); if (name == null) return;
-                String specialty = ask("Specialty:"); if (specialty == null) return;
-                double fee = Double.parseDouble(ask("Consultation fee:"));
                 List<Department> departments = h.getDoctorManager().getAllDepartments();
-                Department department = (Department) JOptionPane.showInputDialog(panel, "Department:", "Select department",
-                        JOptionPane.QUESTION_MESSAGE, null, departments.toArray(), old.getDepartment());
-                if (department == null) return;
+                if (departments.isEmpty()) { JOptionPane.showMessageDialog(panel, "Add a department first."); return; }
+                JTextField name = new JTextField(old.getName(), 22);
+                JTextField specialty = new JTextField(old.getSpecialty(), 22);
+                JTextField fee = new JTextField(Double.toString(old.getConsultationFee()), 22);
+                JComboBox<Department> department = departmentChoices(departments, old.getDepartment());
+                JPanel form = editForm(
+                        "Doctor ID:", new JLabel(old.getDoctorID()),
+                        "Name:", name,
+                        "Specialty:", specialty,
+                        "Consultation fee:", fee,
+                        "Department:", department,
+                        "Status:", new JLabel(old.isActive() ? "Active" : "Inactive"));
+                if (JOptionPane.showConfirmDialog(panel, form, "Update doctor",
+                        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+                Department selectedDepartment = (Department) department.getSelectedItem();
+                if (selectedDepartment == null) return;
                 h.getDoctorManager().updateDoctor(id, new Doctor(old.getUserID(), old.getUserName(),
-                        old.getPasswordHash(), id, name, specialty, fee, department));
+                        old.getPasswordHash(), id, name.getText(), specialty.getText(),
+                        Double.parseDouble(fee.getText().trim()), selectedDepartment));
                 refresh.run(); success("Doctor updated.");
             } catch (RuntimeException ex) { error(ex); }
         });
@@ -194,8 +219,19 @@ public final class HospitalPanels {
         });
         panel.addSecondaryAction("Reschedule", HospitalIcon.Type.DOCTOR, e -> {
             String id = selected(panel, 0); if (id == null) return;
-            String time = ask("New date/time (yyyy-MM-dd HH:mm):"); if (time == null) return;
-            try { h.getAppointmentManager().rescheduleAppointment(id, LocalDateTime.parse(time.replace(' ', 'T')));
+            try {
+                Appointment old = h.getAppointmentManager().getAppointment(id);
+                JTextField time = new JTextField(old.getDateTime().toString().replace('T', ' '), 22);
+                JPanel form = editForm(
+                        "Appointment ID:", new JLabel(old.getAppointmentID()),
+                        "Patient:", new JLabel(old.getPatient().getName()),
+                        "Doctor:", new JLabel(old.getDoctor().getName()),
+                        "Current status:", new JLabel(old.getState().toString()),
+                        "Date and time:", time);
+                if (JOptionPane.showConfirmDialog(panel, form, "Update appointment",
+                        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+                h.getAppointmentManager().rescheduleAppointment(id,
+                        LocalDateTime.parse(time.getText().trim().replace(' ', 'T')));
                 refresh.run(); success("Appointment rescheduled."); }
             catch (RuntimeException ex) { error(ex); }
         });
@@ -409,6 +445,47 @@ public final class HospitalPanels {
     private static String ask(String label) {
         String value = JOptionPane.showInputDialog(null, label);
         return value == null ? null : value.trim();
+    }
+
+    private static Department chooseDepartment(JPanel parent, List<Department> departments,
+                                                Department currentDepartment) {
+        JComboBox<Department> choices = departmentChoices(departments, currentDepartment);
+        int result = JOptionPane.showConfirmDialog(parent, choices, "Select department",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+        return result == JOptionPane.OK_OPTION ? (Department) choices.getSelectedItem() : null;
+    }
+
+    private static JComboBox<Department> departmentChoices(List<Department> departments,
+                                                            Department currentDepartment) {
+        JComboBox<Department> choices = new JComboBox<>(departments.toArray(new Department[0]));
+        ListCellRenderer<? super Department> renderer = (list, department, index, selected, focus) -> {
+            JLabel label = new JLabel(department == null ? "" : department.getName());
+            label.setOpaque(true);
+            label.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 7, 4, 7));
+            label.setForeground(selected ? java.awt.Color.WHITE : new java.awt.Color(0x222222));
+            label.setBackground(selected ? new java.awt.Color(0xB71C1C) : java.awt.Color.WHITE);
+            return label;
+        };
+        choices.setRenderer(renderer);
+        if (currentDepartment != null) {
+            for (Department department : departments) {
+                if (department.getDepartmentID().equals(currentDepartment.getDepartmentID())) {
+                    choices.setSelectedItem(department);
+                    break;
+                }
+            }
+        }
+        return choices;
+    }
+
+    private static JPanel editForm(Object... labelAndComponents) {
+        JPanel form = new JPanel(new java.awt.GridLayout(0, 2, 8, 8));
+        form.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 4, 6, 4));
+        for (int i = 0; i < labelAndComponents.length; i += 2) {
+            form.add(new JLabel(String.valueOf(labelAndComponents[i])));
+            form.add((java.awt.Component) labelAndComponents[i + 1]);
+        }
+        return form;
     }
 
     private static String selected(HospitalModulePanel panel, int column) {

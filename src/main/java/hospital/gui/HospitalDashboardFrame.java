@@ -178,7 +178,7 @@ public final class HospitalDashboardFrame extends JFrame implements HospitalEven
 
     private JPanel metric(String label, String value, HospitalIcon.Type icon) {
         JPanel card = new JPanel(new BorderLayout(12, 8));
-        card.setBackground(Color.WHITE);
+        card.setBackground(new Color(0x1B1B1B));
         card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Theme.GRID_GRAY),
                 BorderFactory.createEmptyBorder(16, 16, 16, 16)));
         card.add(new JLabel(new HospitalIcon(icon, 34, Theme.FOREST_GREEN)), BorderLayout.WEST);

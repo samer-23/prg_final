@@ -1,6 +1,6 @@
 package hospital.validation;
 
-/** Compatibility facade for the shared name-validation chain. */
+
 public final class NameValidator {
     private NameValidator() { }
 

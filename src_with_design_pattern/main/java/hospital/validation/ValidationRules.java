@@ -63,6 +63,15 @@ public final class ValidationRules {
         return normalized;
     }
 
+    /** Emergency contact can be either a phone number or a contact person's name. */
+    public static String emergencyContact(String value) {
+        try {
+            return phone(value, "Emergency contact");
+        } catch (IllegalArgumentException notPhoneNumber) {
+            return personName(value, "Emergency contact");
+        }
+    }
+
     public static LocalDate dateOfBirth(LocalDate value) {
         new ValidationChain<LocalDate>()
                 .addRule(date -> {

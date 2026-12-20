@@ -3,7 +3,7 @@ package hospital.validation;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-/** Chain of Responsibility for running small validation handlers in order. */
+
 public final class ValidationChain<T> {
     private Handler<T> first;
     private Handler<T> last;

@@ -91,7 +91,7 @@ public final class LoginFrame extends JFrame {
 
     private JPanel buildCard() {
         JPanel card = new JPanel(new GridBagLayout());
-        card.setBackground(Color.WHITE);
+        card.setBackground(new Color(0x1B1B1B));
         card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Theme.GRID_GRAY),
                 BorderFactory.createEmptyBorder(22, 26, 22, 26)));
         GridBagConstraints c = new GridBagConstraints();

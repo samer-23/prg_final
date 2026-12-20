@@ -1,4 +1,4 @@
-package responsibility;
+package hospital.responsibility;
 import java.util.Set;
 
 public class DoctorResponsibilityChecker implements ResponsibilityChecker

@@ -41,7 +41,7 @@ public final class HospitalModulePanel extends JPanel {
 
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(javax.swing.BorderFactory.createLineBorder(Theme.GRID_GRAY));
-        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.getViewport().setBackground(Theme.IVORY);
         add(top, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
     }

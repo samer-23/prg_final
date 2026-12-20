@@ -12,7 +12,6 @@ import hospital.persistence.FileHandler;
 
 import java.nio.file.Path;
 
-/** Application entry point and composition root for the hospital services. */
 public final class HospitalApplication {
     private static final int DEFAULT_APPOINTMENT_DURATION_MINUTES = 30;
 
@@ -23,8 +22,7 @@ public final class HospitalApplication {
 
         PatientManager patients = new PatientManager(files);
 
-        // DoctorManager needs an AppointmentManager at construction time.
-        // It is connected to the real, persistent manager immediately below.
+
         AppointmentManager initialAppointments =
                 new AppointmentManager(DEFAULT_APPOINTMENT_DURATION_MINUTES);
         DoctorManager doctors = new DoctorManager(initialAppointments, files);

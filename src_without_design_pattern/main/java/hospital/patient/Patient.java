@@ -22,7 +22,7 @@ public class Patient
         this.phone = ValidationRules.phone(phone, "Phone number");
         this.address = ValidationRules.requiredText(address, "Address", 250);
         this.dateOfBirth = ValidationRules.dateOfBirth(dateOfBirth);
-        this.emergencyContact = ValidationRules.phone(emergencyContact, "Emergency contact");
+        this.emergencyContact = ValidationRules.emergencyContact(emergencyContact);
 
         this.active = true;
     }
@@ -73,7 +73,7 @@ public class Patient
 
     public void setEmergencyContact(String newEmergencyContact)
     {
-        this.emergencyContact = ValidationRules.phone(newEmergencyContact, "Emergency contact");
+        this.emergencyContact = ValidationRules.emergencyContact(newEmergencyContact);
     }
 
     public void setActive(boolean active)

@@ -8,20 +8,20 @@ public final class Theme
 {
     private Theme() { }
 
-    // ---- colour tokens from the style spec ----
-    public static final Color FOREST_GREEN      = new Color(0x075A38);
-    public static final Color DARK_GREEN        = new Color(0x064B30);
-    public static final Color TITLE_GREEN       = new Color(0x123D2A);
-    public static final Color IVORY             = new Color(0xFBF9F1);
-    public static final Color SELECTED_CREAM    = new Color(0xFFF8DF);
-    public static final Color SIDEBAR_SEPARATOR = new Color(0x79A38C);
-    public static final Color MAIN_SEPARATOR    = new Color(0x83A88F);
-    public static final Color GRID_GRAY         = new Color(0xD9D9D3);
-    public static final Color INPUT_BORDER      = new Color(0x9CB3C4);
-    public static final Color SECONDARY_BG      = new Color(0xF1EFE8);
-    public static final Color SECONDARY_TEXT    = new Color(0x222222);
-    public static final Color SECONDARY_BORDER  = new Color(0xC9C9C2);
-    public static final Color TEXT              = new Color(0x202020);
+    // Red and charcoal hospital palette.
+    public static final Color FOREST_GREEN      = new Color(0xB71C1C);
+    public static final Color DARK_GREEN        = new Color(0x7F0000);
+    public static final Color TITLE_GREEN       = new Color(0xFF5252);
+    public static final Color IVORY             = new Color(0x111111);
+    public static final Color SELECTED_CREAM    = new Color(0xF2F2F2);
+    public static final Color SIDEBAR_SEPARATOR = new Color(0xD98080);
+    public static final Color MAIN_SEPARATOR    = new Color(0xC62828);
+    public static final Color GRID_GRAY         = new Color(0x424242);
+    public static final Color INPUT_BORDER      = new Color(0xB71C1C);
+    public static final Color SECONDARY_BG      = new Color(0x292929);
+    public static final Color SECONDARY_TEXT    = new Color(0xF5F5F5);
+    public static final Color SECONDARY_BORDER  = new Color(0x555555);
+    public static final Color TEXT              = new Color(0xF2F2F2);
 
     // ---- fonts ----
     public static Font bold(int size)  { return new Font("Segoe UI", Font.BOLD, size); }
