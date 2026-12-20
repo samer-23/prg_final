@@ -1,16 +1,22 @@
-package hospital.responsibility;
+package responsibility;
+import java.util.Set;
 public class ReceptionistResponsibilityChecker implements ResponsibilityChecker
 {   
+    private static final Set<String> ALLOWED_ACTIONS = Set.of(
+        "registerPatient",
+        "updatePatient",
+        "searchPatient",
+        "bookAppointment",
+        "rescheduleAppointment",
+        "cancelAppointment",
+        "checkInPatient",
+        "manageQueue"
+    );
     @Override
     public boolean hasAccess(String action)
     {
-        if(action==null || action.isBlank())
-            return false;
-        if("registerPatient".equals(action) || "updatePatient".equals(action) || "searchPatient".equals(action) || "bookAppointment".equals(action)
-        || "rescheduleAppointment".equals(action) || "cancelAppointment".equals(action) || "checkInPatient".equals(action) || "manageQueue".equals(action))
-        {
-            return true;
-        }
-        return false;
+        return action!=null
+        && !action.isBlank() 
+        && ALLOWED_ACTIONS.contains(action); 
     }    
 }

@@ -1,16 +1,20 @@
-package hospital.responsibility;
+package responsibility;
+import java.util.Set;
 public class PharmacistResponsibilityChecker implements ResponsibilityChecker
-{
+{   
+    private static final Set<String> ALLOWED_ACTIONS = Set.of(
+        "reviewPrescriptions",
+        "checkStock",
+        "dispenseMedication",
+        "manageInventory",
+        "manageInventory",
+        "record dispensing"
+    );
     @Override
     public boolean hasAccess(String action)
     {
-        if(action==null || action.isBlank())
-            return false;
-        if("reviewPrescriptions".equals(action) || "checkStock".equals(action) || "dispenseMedication".equals(action) || 
-            "manageInventory".equals(action) || "recordDispensing".equals(action))
-            {
-                return true;
-            }
-            return false;
+        return action != null 
+        && !action.isBlank()
+        && ALLOWED_ACTIONS.contains(action);
     }    
 }

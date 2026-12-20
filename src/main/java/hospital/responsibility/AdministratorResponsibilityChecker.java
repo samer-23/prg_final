@@ -1,16 +1,20 @@
-package hospital.responsibility;
+package responsibility;
+import java.util.Set;
+
 public class AdministratorResponsibilityChecker implements ResponsibilityChecker
-{
+{   
+    private static final Set<String> ALLOWED_ACTIONS = Set.of(
+        "manageUsers",
+        "manageDoctors",
+        "manageDepartments",
+        "manageStaff",
+        "managePermissions",
+        "viewReports",
+        "manageConfiguration"
+    );
     @Override
     public boolean hasAccess(String action)
     {
-        if(action==null || action.isBlank())
-            return false;
-        if("manageUsers".equals(action) || "manageDoctors".equals(action) || "manageDepartments".equals(action) || 
-        "manageStaff".equals(action) || "managePermissions".equals(action) || "viewReports".equals(action) || "manageConfiguration".equals(action))
-        {
-            return true;
-        }
-        return false;
+        return action!=null && !action.isBlank() && ALLOWED_ACTIONS.contains(action);
     }
 }

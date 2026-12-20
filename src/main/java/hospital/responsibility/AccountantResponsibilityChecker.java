@@ -1,16 +1,19 @@
-package hospital.responsibility;
+package responsibility;
+
+import java.util.Set;
 public class AccountantResponsibilityChecker implements ResponsibilityChecker
-{
+{   
+    private static final Set<String> ALLOWED_ACTIONS = Set.of(
+        "generateInvoice",
+        "recordPayment",
+        "manageUnpaidBalances",
+        "viewBillingReports"
+    );
     @Override
     public boolean hasAccess(String action)
     {
-        if(action==null || action.isBlank())
-            return false;
-        if("generateInvoice".equals(action) || "recordPayment".equals(action) || "manageUnpaidBalances".equals(action) || 
-            "viewBillingReports".equals(action))
-        {
-            return true;
-        }
-        return false;
+        return action!=null 
+        && !action.isBlank() 
+        && ALLOWED_ACTIONS.contains(action);
     }    
 }

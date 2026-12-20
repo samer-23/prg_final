@@ -1,16 +1,23 @@
-package hospital.responsibility;
+package responsibility;
+import java.util.Set;
+
 public class DoctorResponsibilityChecker implements ResponsibilityChecker
-{
+{   
+    private static final Set<String> ALLOWED_ACTIONS = Set.of(
+        "viewSchedule",
+        "viewPatientHistory",
+        "recordDiagnosis",
+        "addConsultationNotes",
+        "requestTest",
+        "prescribeMedication",
+        "completeConsultation",
+        "examinePatient"
+    );
     @Override
     public boolean hasAccess(String action)
     {
-        if(action==null || action.isBlank())
-            return false;
-        if("viewSchedule".equals(action) || "viewPatientHistory".equals(action) || "recordDiagnosis".equals(action) || 
-            "addConsultationNotes".equals(action) || "requestTest".equals(action) || "prescribeMedication".equals(action) || "completeConsultation".equals(action) || "examinePatient".equals(action))
-        {
-            return true;
-        }
-        return false;
+        return action!=null 
+        && !action.isBlank() 
+        && ALLOWED_ACTIONS.contains(action);
     }
 }
