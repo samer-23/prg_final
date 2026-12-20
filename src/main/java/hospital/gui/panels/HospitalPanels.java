@@ -26,6 +26,12 @@ import javax.swing.JList;
 import javax.swing.JTextField;
 import javax.swing.ListCellRenderer;
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.ResolverStyle;
+import java.time.temporal.ChronoField;
+import java.time.format.SignStyle;
+import java.util.Locale;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -33,6 +39,12 @@ import java.util.List;
 
 /** Reference-style panels connected to the hospital managers. */
 public final class HospitalPanels {
+    private static final DateTimeFormatter FLEXIBLE_DATE = new DateTimeFormatterBuilder()
+            .appendValue(ChronoField.YEAR, 4).appendLiteral('-')
+            .appendValue(ChronoField.MONTH_OF_YEAR, 1, 2, SignStyle.NOT_NEGATIVE).appendLiteral('-')
+            .appendValue(ChronoField.DAY_OF_MONTH, 1, 2, SignStyle.NOT_NEGATIVE)
+            .toFormatter(Locale.ROOT).withResolverStyle(ResolverStyle.STRICT);
+
     private HospitalPanels() { }
 
     public static HospitalModulePanel patients(Hospital h) {
@@ -49,11 +61,11 @@ public final class HospitalPanels {
             String name = ask("Full name:"); if (name == null) return;
             String phone = ask("Phone:"); if (phone == null) return;
             String address = ask("Address:"); if (address == null) return;
-            String dob = ask("Date of birth (yyyy-MM-dd):"); if (dob == null) return;
+            String dob = ask("Date of birth (yyyy-M-d or yyyy-MM-dd):"); if (dob == null) return;
             String emergency = ask("Emergency contact:"); if (emergency == null) return;
             try {
                 h.getPatientManager().registerPatient(new Patient(id, name, phone, address,
-                        LocalDate.parse(dob), emergency));
+                        parseDate(dob), emergency));
                 refresh.run(); success("Patient added.");
             } catch (RuntimeException ex) { error(ex); }
         });
@@ -94,7 +106,7 @@ public final class HospitalPanels {
                 if (JOptionPane.showConfirmDialog(panel, form, "Update patient",
                         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
                 h.getPatientManager().updatePatient(id, new Patient(id, name.getText(), phone.getText(),
-                        address.getText(), LocalDate.parse(dob.getText().trim()), emergency.getText()));
+                        address.getText(), parseDate(dob.getText()), emergency.getText()));
                 refresh.run(); success("Patient updated.");
             } catch (RuntimeException ex) { error(ex); }
         });
@@ -486,6 +498,11 @@ public final class HospitalPanels {
             form.add((java.awt.Component) labelAndComponents[i + 1]);
         }
         return form;
+    }
+
+    private static LocalDate parseDate(String text) {
+        if (text == null || text.isBlank()) throw new IllegalArgumentException("Date of birth is required");
+        return LocalDate.parse(text.trim(), FLEXIBLE_DATE);
     }
 
     private static String selected(HospitalModulePanel panel, int column) {
