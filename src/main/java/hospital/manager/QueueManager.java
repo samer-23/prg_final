@@ -138,6 +138,8 @@ public class QueueManager {
         return count;
     }
 
+    public List<QueueEntry> getAllEntries() { return new ArrayList<>(entries.values()); }
+
     public boolean recordNoResponse(String token) {
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("Queue token is required");

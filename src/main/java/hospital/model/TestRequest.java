@@ -1,6 +1,7 @@
 package hospital.model;
 
 import hospital.enums.TestRequestStatus;
+import hospital.validation.ValidationRules;
 public class TestRequest 
 {
     private final String testRequestID;
@@ -9,12 +10,8 @@ public class TestRequest
     
     public TestRequest(String testRequestID,String testName)
     {
-        if(testRequestID==null || testRequestID.isBlank())
-            throw new IllegalArgumentException("Test Request ID Cannot Be Null");
-        if(testName==null || testName.isBlank())
-            throw new IllegalArgumentException("Test Name Cannot Be Null");
-        this.testRequestID = testRequestID;
-        this.testName = testName;
+        this.testRequestID = ValidationRules.identifier(testRequestID, "Test request ID");
+        this.testName = ValidationRules.requiredText(testName, "Test name", 120);
         this.status = TestRequestStatus.REQUESTED;
     }
 

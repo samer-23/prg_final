@@ -1,6 +1,8 @@
 package hospital.users;
 import hospital.department.Department;
 import hospital.responsibility.DoctorResponsibilityChecker;
+import hospital.validation.NameValidator;
+import hospital.validation.ValidationRules;
 
 public class Doctor extends User
 {
@@ -14,17 +16,10 @@ public class Doctor extends User
         ,String doctorID,String name,String specialty,double consultationFee,Department department)
     {
         super(userID, userName, passwordHash,new DoctorResponsibilityChecker());
-        if(doctorID==null || doctorID.isBlank())
-            throw new IllegalArgumentException("Invalid Doctor ID");
-        this.doctorID = doctorID;
-        if(name==null || name.isBlank())
-            throw new IllegalArgumentException("Invalid Name");
-        this.name = name;
-        if(specialty==null || specialty.isBlank())
-            throw new IllegalArgumentException("Invalid specialty");
-        this.specialty = specialty;
-        if(!Double.isFinite(consultationFee) || consultationFee < 0)
-            throw new IllegalArgumentException("Invalid consultationFee , cannot be negative");
+        this.doctorID = ValidationRules.identifier(doctorID, "Doctor ID");
+        this.name = NameValidator.requireValid(name, "Doctor name");
+        this.specialty = ValidationRules.requiredText(specialty, "Specialty", 100);
+        ValidationRules.nonNegative(consultationFee, "Consultation fee");
         this.consultationFee = consultationFee;
         if(department==null)
             throw new IllegalArgumentException("Invalid Department");
@@ -49,20 +44,15 @@ public class Doctor extends User
 
     public void setName(String name)
     {
-        if(name==null || name.isBlank())
-            throw new IllegalArgumentException("Invalid Name");
-        this.name = name;
+        this.name = NameValidator.requireValid(name, "Doctor name");
     }
     public void setSpecialty(String specialty)
     {
-        if(specialty==null || specialty.isBlank())
-            throw new IllegalArgumentException("Invalid specialty");
-        this.specialty = specialty;
+        this.specialty = ValidationRules.requiredText(specialty, "Specialty", 100);
     }    
     public void setConsultationFee(double consultationFee)
     {
-        if(!Double.isFinite(consultationFee) || consultationFee < 0)
-            throw new IllegalArgumentException("Invalid consultationFee , cannot be negative");
+        ValidationRules.nonNegative(consultationFee, "Consultation fee");
         this.consultationFee = consultationFee;
     }
     public void setDepartment(Department department)

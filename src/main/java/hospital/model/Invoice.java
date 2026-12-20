@@ -1,6 +1,7 @@
 package hospital.model;
 
 import hospital.enums.InvoiceState;
+import hospital.validation.ValidationRules;
 import java.util.*;
 import java.math.BigDecimal;
 public class Invoice 
@@ -16,10 +17,8 @@ public class Invoice
 
     public Invoice(String invoiceID,List<InvoiceItem> items,Money discount)
     {
-        if(invoiceID==null || invoiceID.isBlank())
-            throw new IllegalArgumentException("Invalid Invoice ID");
-        if(discount==null)
-            throw new IllegalArgumentException("Invalid Discount");
+        invoiceID = ValidationRules.identifier(invoiceID, "Invoice ID");
+        ValidationRules.nonNegative(discount, "Discount");
         if(items==null || items.isEmpty())
             throw new IllegalArgumentException("Items Cannot Be Null OR Empty");
         this.invoiceID = invoiceID;

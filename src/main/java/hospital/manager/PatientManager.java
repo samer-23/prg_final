@@ -91,6 +91,10 @@ public class PatientManager {
         return count;
     }
 
+    public List<Patient> getAllPatients() {
+        return new ArrayList<>(patients);
+    }
+
     public List<Appointment> getPatientAppointments(String patientId) {
         getRequiredPatient(patientId);
         if (appointmentManager == null) {
@@ -107,6 +111,11 @@ public class PatientManager {
 
     public void deactivatePatient(String patientId) {
         getRequiredPatient(patientId).deactivate();
+        persist();
+    }
+
+    public void activatePatient(String patientId) {
+        getRequiredPatient(patientId).setActive(true);
         persist();
     }
 

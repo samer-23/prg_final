@@ -5,6 +5,7 @@ import hospital.enums.AppointmentStatus;
 import hospital.patient.Patient;
 import hospital.users.Doctor;
 import hospital.persistence.FileHandler;
+import hospital.validation.ValidationRules;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -58,10 +59,7 @@ public class AppointmentManager {
             throw new IllegalArgumentException(
                     "Patient and doctor must be active");
         }
-        if (dateTime.isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Appointment cannot be booked in the past");
-        }
-
+        ValidationRules.appointmentSlot(dateTime, defaultDurationMinutes, OPENING_HOUR, CLOSING_HOUR);
         ensureSlotAvailable(doctor, dateTime, defaultDurationMinutes, null);
 
         String appointmentId = "APT-" + (appointments.size() + 1);
@@ -84,9 +82,7 @@ public class AppointmentManager {
         if (newDateTime == null) {
             throw new IllegalArgumentException("New date/time is required");
         }
-        if (newDateTime.isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Appointment cannot be rescheduled into the past");
-        }
+        ValidationRules.appointmentSlot(newDateTime, appointment.getDurationMinutes(), OPENING_HOUR, CLOSING_HOUR);
         if (appointment.getState() != AppointmentStatus.BOOKED) {
             throw new IllegalStateException(
                     "Only booked appointments can be rescheduled");
@@ -191,6 +187,8 @@ public class AppointmentManager {
         return getRequiredAppointment(appointmentId);
     }
 
+    public List<Appointment> getAllAppointments() { return new ArrayList<>(appointments); }
+
     void persist() {
         if (fileHandler == null) return;
         List<List<String>> rows = new ArrayList<>();
@@ -217,14 +215,7 @@ public class AppointmentManager {
             int durationMinutes,
             String excludedAppointmentId) {
 
-        if (start == null || durationMinutes <= 0) {
-            throw new IllegalArgumentException("Valid appointment time and duration are required");
-        }
-        LocalDateTime opening = start.toLocalDate().atTime(OPENING_HOUR, 0);
-        LocalDateTime closing = start.toLocalDate().atTime(CLOSING_HOUR, 0);
-        if (start.isBefore(opening) || start.plusMinutes(durationMinutes).isAfter(closing)) {
-            throw new IllegalArgumentException("Appointment must be within working hours (09:00-17:00)");
-        }
+        ValidationRules.appointmentSlot(start, durationMinutes, OPENING_HOUR, CLOSING_HOUR);
         if (!isSlotAvailable(
                 doctor.getDoctorID(), start, durationMinutes, excludedAppointmentId)) {
             throw new IllegalStateException(

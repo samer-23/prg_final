@@ -1,6 +1,7 @@
 package hospital.model;
 
 import java.math.BigDecimal;
+import hospital.validation.ValidationRules;
 public class InvoiceItem 
 {
     private final String description;
@@ -10,10 +11,8 @@ public class InvoiceItem
 
     public InvoiceItem(String description,int quantity,Money unitPrice)
     {
-        if(description==null || description.isBlank())
-            throw new IllegalArgumentException("Invalid description");
-        if(quantity <= 0)
-            throw new IllegalArgumentException("Quantity Cannot Be Negative OR Zero");
+        description = ValidationRules.requiredText(description, "Description", 200);
+        ValidationRules.positive(quantity, "Quantity");
         if(unitPrice==null || unitPrice.getAmount().compareTo(BigDecimal.ZERO) <= 0)
             throw new IllegalArgumentException("Unit Price Cannot be Null and His Value Cannot be negative or Zero");
         this.description = description;

@@ -4,6 +4,7 @@ import hospital.enums.QueuePriority;
 import hospital.enums.QueueStatus;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import hospital.validation.ValidationRules;
 
 /** A patient's place in the waiting queue. */
 public final class QueueEntry {
@@ -17,14 +18,11 @@ public final class QueueEntry {
     public QueueEntry(String token, String appointmentId, String doctorId,
                       QueuePriority priority, LocalDateTime checkInTime,
                       QueueStatus status) {
-        if (token == null || token.isBlank() || appointmentId == null || appointmentId.isBlank()
-                || doctorId == null || doctorId.isBlank()
-                || checkInTime == null || status == null) {
-            throw new IllegalArgumentException("Queue entry fields are required");
-        }
-        this.token = token;
-        this.appointmentId = appointmentId;
-        this.doctorId = doctorId;
+        this.token = ValidationRules.identifier(token, "Queue token");
+        this.appointmentId = ValidationRules.identifier(appointmentId, "Appointment ID");
+        this.doctorId = ValidationRules.identifier(doctorId, "Doctor ID");
+        if (checkInTime == null || status == null || priority == null)
+            throw new IllegalArgumentException("Queue entry time, status, and priority are required");
         this.priority = priority;
         this.checkInTime = checkInTime;
         this.status = status;

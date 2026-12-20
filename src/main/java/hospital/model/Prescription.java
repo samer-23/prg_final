@@ -1,6 +1,7 @@
 package hospital.model;
 
 import hospital.enums.PrescriptionStatus;
+import hospital.validation.ValidationRules;
 
 public class Prescription 
 {
@@ -18,22 +19,12 @@ public class Prescription
         ,String frequency,int durationDays,String instructions,int prescribedQuantity
     )
     {
-        if(prescriptionID==null || prescriptionID.isBlank())
-            throw new IllegalArgumentException("Invalid Prescription ID");
-        if(medicationName==null || medicationName.isBlank())
-            throw new IllegalArgumentException("Invalid Medication Name");
-        if(dosage==null || dosage.isBlank())
-            throw new IllegalArgumentException("Invalid Dosage");
-        if(frequency==null || frequency.isBlank())
-            throw new IllegalArgumentException("Invlaid Frequency");
-        if(durationDays <= 0)
-            throw new IllegalArgumentException("Invalid durationDays");
-        if(prescribedQuantity <= 0)
-            throw new IllegalArgumentException("Prescribed quantity must be positive");
-        this.prescriptionID = prescriptionID;
-        this.medicationName = medicationName;
-        this.dosage = dosage;
-        this.frequency = frequency;
+        this.prescriptionID = ValidationRules.identifier(prescriptionID, "Prescription ID");
+        this.medicationName = ValidationRules.requiredText(medicationName, "Medication name", 100);
+        this.dosage = ValidationRules.requiredText(dosage, "Dosage", 100);
+        this.frequency = ValidationRules.requiredText(frequency, "Frequency", 100);
+        ValidationRules.positive(durationDays, "Duration");
+        ValidationRules.positive(prescribedQuantity, "Prescribed quantity");
         this.durationDays = durationDays;
         this.instructions = instructions;
         this.prescribedQuantity = prescribedQuantity;

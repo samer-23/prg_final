@@ -93,6 +93,15 @@ public class Hospital {
         return reportManager.getDashboardSummary();
     }
 
+    public PatientManager getPatientManager() { return patientManager; }
+    public DoctorManager getDoctorManager() { return doctorManager; }
+    public AppointmentManager getAppointmentManager() { return appointmentManager; }
+    public QueueManager getQueueManager() { return queueManager; }
+    public ConsultationManager getConsultationManager() { return consultationManager; }
+    public PharmacyManager getPharmacyManager() { return pharmacyManager; }
+    public BillingManager getBillingManager() { return billingManager; }
+    public ReportManager getReportManager() { return reportManager; }
+
     private void requireAccess(User user, String action) {
         if (user == null || !user.hasAccess(action)) {
             throw new SecurityException(

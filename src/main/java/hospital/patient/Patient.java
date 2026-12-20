@@ -1,5 +1,7 @@
 package hospital.patient;
 import java.time.LocalDate;
+import hospital.validation.NameValidator;
+import hospital.validation.ValidationRules;
 
 public class Patient
 {   
@@ -15,28 +17,12 @@ public class Patient
     // constructor
     public Patient(String patientID,String name,String phone,String address,LocalDate dateOfBirth,String emergencyContact)
     {   
-        if(patientID==null || patientID.isBlank())
-            throw new IllegalArgumentException("Invalid ID");
-        this.patientID = patientID;
-        if(name==null || name.isBlank())
-            throw new IllegalArgumentException("Invalid Name");
-        this.name = name;
-
-        if(phone==null || phone.isBlank())
-            throw new IllegalArgumentException("Invalid Number of Phone");
-        this.phone = phone;
-
-        if(address==null || address.isBlank())
-            throw new IllegalArgumentException("Invalid Address");
-        this.address = address;
-
-        if(dateOfBirth==null || dateOfBirth.isAfter(LocalDate.now()))
-            throw new IllegalArgumentException("Invalid Date Of Birth");
-        this.dateOfBirth = dateOfBirth;
-
-        if(emergencyContact==null || emergencyContact.isBlank())
-            throw new IllegalArgumentException("Invalid Emergency Contact");
-        this.emergencyContact = emergencyContact;
+        this.patientID = ValidationRules.identifier(patientID, "Patient ID");
+        this.name = NameValidator.requireValid(name, "Patient name");
+        this.phone = ValidationRules.phone(phone, "Phone number");
+        this.address = ValidationRules.requiredText(address, "Address", 250);
+        this.dateOfBirth = ValidationRules.dateOfBirth(dateOfBirth);
+        this.emergencyContact = ValidationRules.phone(emergencyContact, "Emergency contact");
 
         this.active = true;
     }
@@ -67,37 +53,27 @@ public class Patient
     // setters
     public void setPhone(String newPhone)
     {
-        if(newPhone==null || newPhone.isBlank())
-            throw new IllegalArgumentException("Invalid Number of Phone");
-        this.phone = newPhone;
+        this.phone = ValidationRules.phone(newPhone, "Phone number");
     }
 
     public void setName(String newName)
     {
-        if(newName==null || newName.isBlank())
-            throw new IllegalArgumentException("Invalid Name");
-        this.name = newName;
+        this.name = NameValidator.requireValid(newName, "Patient name");
     }
 
     public void setDateOfBirth(LocalDate dateOfBirth)
     {
-        if(dateOfBirth==null || dateOfBirth.isAfter(LocalDate.now()))
-            throw new IllegalArgumentException("Invalid Date Of Birth");
-        this.dateOfBirth = dateOfBirth;
+        this.dateOfBirth = ValidationRules.dateOfBirth(dateOfBirth);
     }
 
     public void setAddress(String newAddress)
     {
-        if(newAddress==null || newAddress.isBlank())
-            throw new IllegalArgumentException("Invalid Address");
-        this.address = newAddress;
+        this.address = ValidationRules.requiredText(newAddress, "Address", 250);
     }
 
     public void setEmergencyContact(String newEmergencyContact)
     {
-        if(newEmergencyContact==null || newEmergencyContact.isBlank())
-            throw new IllegalArgumentException("Invalid Emergency Contact");
-        this.emergencyContact = newEmergencyContact;
+        this.emergencyContact = ValidationRules.phone(newEmergencyContact, "Emergency contact");
     }
 
     public void setActive(boolean active)

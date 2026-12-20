@@ -62,6 +62,11 @@ public class DoctorManager {
         persist();
     }
 
+    public void activateDoctor(String doctorId) {
+        getRequiredDoctor(doctorId).activate();
+        persist();
+    }
+
     public void addDepartment(Department department) {
         if (department == null) {
             throw new IllegalArgumentException("Department is required");
@@ -69,7 +74,22 @@ public class DoctorManager {
         if (findDepartmentById(department.getDepartmentID()) != null) {
             throw new IllegalArgumentException("Department ID already exists");
         }
+        for (Department existing : departments) {
+            if (existing.getName().equalsIgnoreCase(department.getName()))
+                throw new IllegalArgumentException("Department name already exists");
+        }
         departments.add(department);
+        persist();
+    }
+
+    public void deleteDepartment(String departmentId) {
+        Department department = findDepartmentById(departmentId);
+        if (department == null) throw new IllegalArgumentException("Department not found: " + departmentId);
+        for (Doctor doctor : doctors) {
+            if (doctor.getDepartment().getDepartmentID().equals(departmentId))
+                throw new IllegalStateException("Cannot delete a department assigned to a doctor");
+        }
+        departments.remove(department);
         persist();
     }
 
@@ -87,6 +107,10 @@ public class DoctorManager {
     public Doctor findDoctor(String doctorId) {
         return getRequiredDoctor(doctorId);
     }
+
+    public List<Doctor> getAllDoctors() { return new ArrayList<>(doctors); }
+
+    public List<Department> getAllDepartments() { return new ArrayList<>(departments); }
 
     private Doctor getRequiredDoctor(String doctorId) {
         Doctor doctor = findById(doctorId);

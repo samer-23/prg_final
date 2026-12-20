@@ -12,6 +12,7 @@ import hospital.appointment.state.NoShowState;
 import hospital.enums.AppointmentStatus;
 import hospital.users.Doctor;
 import hospital.patient.Patient;
+import hospital.validation.ValidationRules;
 
 public class Appointment
 {
@@ -33,16 +34,13 @@ public class Appointment
             throw new IllegalArgumentException("Invalid Doctor");
         this.doctor = doctor;
 
-        if(appointmentID == null || appointmentID.isBlank())
-            throw new IllegalArgumentException("Invalid Appointment ID");
-        this.appointmentID = appointmentID;
+        this.appointmentID = ValidationRules.identifier(appointmentID, "Appointment ID");
 
         if(dateTime == null)
             throw new IllegalArgumentException("Invalid date time");
         this.dateTime = dateTime;
 
-        if(durationMinutes <= 0)
-            throw new IllegalArgumentException("Invalid DurationMinutes");
+        ValidationRules.positive(durationMinutes, "Appointment duration");
         this.durationMinutes = durationMinutes;
 
         if(state == null)

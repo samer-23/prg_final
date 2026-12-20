@@ -45,5 +45,4 @@ public class AppointmentBuilder
                                 this.durationMinutes,
                                 AppointmentStatus.BOOKED);
     }
-
 }

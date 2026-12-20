@@ -19,8 +19,13 @@ import hospital.model.CashPayment;
 import hospital.model.CardPayment;
 import hospital.model.InsurancePayment;
 import hospital.model.StoredPaymentMethod;
+import hospital.designpattern.HospitalEvent;
+import hospital.designpattern.HospitalEventObserver;
+import hospital.designpattern.HospitalEventPublisher;
+import hospital.designpattern.PaymentMethodFactory;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-public class BillingManager {
+public class BillingManager implements HospitalEventPublisher {
     private final Map<String, Invoice> invoices = new HashMap<>();
     private final Map<String, List<Payment>> paymentsByInvoice =
             new HashMap<>();
@@ -28,6 +33,21 @@ public class BillingManager {
     private int nextInvoiceId = 1;
     private int nextPaymentId = 1;
     private final FileHandler fileHandler;
+    private final List<HospitalEventObserver> observers = new CopyOnWriteArrayList<>();
+
+    @Override public void addObserver(HospitalEventObserver observer) {
+        if (observer == null) throw new IllegalArgumentException("Observer is required");
+        if (!observers.contains(observer)) observers.add(observer);
+    }
+
+    @Override public void removeObserver(HospitalEventObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyObservers(String type, String entityId) {
+        HospitalEvent event = new HospitalEvent(type, entityId);
+        for (HospitalEventObserver observer : observers) observer.onHospitalEvent(event);
+    }
 
     public BillingManager(AppointmentManager appointmentManager) {
         this(appointmentManager, null);
@@ -60,6 +80,7 @@ public class BillingManager {
         invoices.put(invoiceId, invoice);
         paymentsByInvoice.put(invoiceId, new ArrayList<>());
         persist();
+        notifyObservers("INVOICE_CREATED", invoiceId);
 
         return invoice;
     }
@@ -94,6 +115,7 @@ public class BillingManager {
         invoice.applyPayment(amount);
         paymentsByInvoice.get(invoiceId).add(payment);
         persist();
+        notifyObservers("PAYMENT_RECORDED", invoiceId);
     }
 
     public Money getBalance(String invoiceId) {
@@ -104,6 +126,8 @@ public class BillingManager {
         getRequiredInvoice(invoiceId);
         return new ArrayList<>(paymentsByInvoice.get(invoiceId));
     }
+
+    public List<Invoice> getAllInvoices() { return new ArrayList<>(invoices.values()); }
 
     public Money getRevenueFor(LocalDate date) {
         if (date == null) throw new IllegalArgumentException("Date is required");
@@ -182,12 +206,8 @@ public class BillingManager {
         for (List<String> row : fileHandler.loadRecords("payments.csv")) {
             Invoice invoice = getRequiredInvoice(row.get(0));
             PaymentMethod method;
-            switch (row.get(4)) {
-                case "CashPayment": method = new CashPayment(); break;
-                case "CardPayment": method = new CardPayment(); break;
-                case "InsurancePayment": method = new InsurancePayment(); break;
-                default: method = new StoredPaymentMethod(row.get(4)); break;
-            }
+            try { method = PaymentMethodFactory.fromStoredName(row.get(4)); }
+            catch (IllegalArgumentException unknownType) { method = new StoredPaymentMethod(row.get(4)); }
             Money amount = new Money(new BigDecimal(row.get(2)));
             invoice.applyPayment(amount);
             Payment payment = new Payment(row.get(1), amount, LocalDateTime.parse(row.get(3)), method);

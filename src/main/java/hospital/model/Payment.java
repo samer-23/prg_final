@@ -3,6 +3,7 @@ package hospital.model;
 import java.math.BigDecimal;
 
 import java.time.LocalDateTime;
+import hospital.validation.ValidationRules;
 
 public class Payment 
 {
@@ -13,8 +14,7 @@ public class Payment
 
     public Payment(String paymentID,Money amount,LocalDateTime paymentDate,PaymentMethod method)
     {
-        if(paymentID==null || paymentID.isBlank())
-            throw new IllegalArgumentException("Payment ID Cannot Be Null");
+        paymentID = ValidationRules.identifier(paymentID, "Payment ID");
         if(amount==null || amount.getAmount().compareTo(BigDecimal.ZERO) <= 0)
             throw new IllegalArgumentException("Amount Cannot Be Null or Negative or Zero");
         if(paymentDate==null)

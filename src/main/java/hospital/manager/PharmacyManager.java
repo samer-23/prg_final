@@ -153,6 +153,24 @@ public class PharmacyManager {
         return lowStock;
     }
 
+    public List<Medication> getAllMedications() { return new ArrayList<>(medications.values()); }
+
+    public List<Prescription> getAllPrescriptions() { return new ArrayList<>(prescriptions.values()); }
+
+    public void removeMedication(String medicationId) {
+        if (medicationId == null || medicationId.isBlank())
+            throw new IllegalArgumentException("Medication ID is required");
+        Medication medication = medications.get(medicationId);
+        if (medication == null) throw new IllegalArgumentException("Medication not found: " + medicationId);
+        for (Prescription prescription : prescriptions.values()) {
+            if (prescription.getMedicationName().equals(medicationId))
+                throw new IllegalStateException("Cannot remove medication referenced by a prescription");
+        }
+        medications.remove(medicationId);
+        inventory.remove(medicationId);
+        persist();
+    }
+
     public void addPrescription(Prescription prescription) {
         if (prescription == null) {
             throw new IllegalArgumentException("Prescription is required");

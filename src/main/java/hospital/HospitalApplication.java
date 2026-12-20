@@ -45,10 +45,18 @@ public final class HospitalApplication {
                 pharmacy, billing, reports);
     }
 
+    private static Path defaultDataDirectory() {
+        String appData = System.getenv("APPDATA");
+        if (appData != null && !appData.isBlank())
+            return Path.of(appData, "SmartHospital", "data");
+        return Path.of(System.getProperty("user.home"), ".smart-hospital", "data");
+    }
+
     public static void main(String[] args) {
-        Path dataDirectory = args.length == 0 ? Path.of("data") : Path.of(args[0]);
-        create(dataDirectory);
-        System.out.println("Hospital core started. Data directory: " + dataDirectory.toAbsolutePath());
-        System.out.println("The graphical interface has not been added yet.");
+        Path dataDirectory = args.length == 0 ? defaultDataDirectory() : Path.of(args[0]);
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            System.setProperty("hospital.dataDirectory", dataDirectory.toString());
+            new hospital.gui.LoginFrame().setVisible(true);
+        });
     }
 }

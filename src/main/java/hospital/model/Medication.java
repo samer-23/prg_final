@@ -1,4 +1,5 @@
 package hospital.model;
+import hospital.validation.ValidationRules;
 
 public class Medication 
 {
@@ -11,23 +12,14 @@ public class Medication
 
     public Medication(String medicationID,String name,String category,int stock,int reorderLevel,Money unitPrice)
     {
-        if(medicationID==null || medicationID.isBlank())
-            throw new IllegalArgumentException("Invalid Medecation ID");
-        this.medicationID = medicationID;
-        if(name==null || name.isBlank())
-            throw new IllegalArgumentException("Invalid Medecation Name");
-        this.name = name;
-        if(category==null || category.isBlank())
-            throw new IllegalArgumentException("Invalid Medecation Categoty");
-        this.category = category;
-        if(stock < 0)
-            throw new IllegalArgumentException("Stock Cannot be negative");
+        this.medicationID = ValidationRules.identifier(medicationID, "Medication ID");
+        this.name = ValidationRules.requiredText(name, "Medication name", 100);
+        this.category = ValidationRules.requiredText(category, "Medication category", 100);
+        ValidationRules.nonNegative(stock, "Stock");
         this.stock = stock;
-        if(reorderLevel < 0)
-            throw new IllegalArgumentException("Reorder Level cannot be negative");
+        ValidationRules.nonNegative(reorderLevel, "Reorder level");
         this.reorderLevel = reorderLevel;
-        if(unitPrice==null)
-            throw new IllegalArgumentException("Unit Price Cannot Be NUll");
+        ValidationRules.nonNegative(unitPrice, "Unit price");
         this.unitPrice = unitPrice;
     }
 
@@ -66,15 +58,13 @@ public class Medication
 
     public void addStock(int quantity)
     {   
-        if(quantity <= 0)
-            throw new IllegalArgumentException("Quantity Of Medication Must be Positive");
+        ValidationRules.positive(quantity, "Quantity");
         this.stock = this.stock + quantity;
     }
     
     public void reduceStock(int quantity)
     {
-        if(quantity <= 0)
-            throw new IllegalArgumentException("Quantity Of Medication Must be Positive");
+        ValidationRules.positive(quantity, "Quantity");
         if(quantity > this.stock)
             throw new IllegalArgumentException("Insufficient Stock");
         this.stock = this.stock - quantity;
@@ -82,15 +72,13 @@ public class Medication
 
     public void updateReorderLevel(int newReorderLevel)
     {
-        if(newReorderLevel < 0)
-            throw new IllegalArgumentException("Record Level Cannot Be Negative");
+        ValidationRules.nonNegative(newReorderLevel, "Reorder level");
         this.reorderLevel = newReorderLevel;
     }
 
     public void updateUnitPrice(Money newUnitPrice)
     {
-        if(newUnitPrice==null)
-            throw new IllegalArgumentException("Unit Price Mustn't be null");
+        ValidationRules.nonNegative(newUnitPrice, "Unit price");
         this.unitPrice = newUnitPrice;
     }
 }
